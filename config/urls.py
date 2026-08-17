@@ -6,13 +6,15 @@ from django.shortcuts import redirect
 
 def root_redirect(request):
     if request.user.is_authenticated:
-        return redirect('accounts:home_redirect')
+        return redirect('profiles:my_profile')
     return redirect('accounts:login')
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', root_redirect, name='root_landing'),
     path('accounts/', include('accounts.urls', namespace='accounts')),
+    path('profile/', include('profiles.urls', namespace='profiles')),
+    path('network/', include('network.urls', namespace='network')),
 ]
 
 if settings.DEBUG:

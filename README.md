@@ -9,17 +9,17 @@ ConnectSphere is a full-fledged, production-style professional networking web ap
 - **Backend**: Python 3.14, Django 6.1, Django ORM
 - **Database**: SQLite3 (Normalized relational schema)
 - **Frontend**: HTML5, CSS3, JavaScript, Django Templates, Bootstrap 5, Font Awesome icons
-- **Security**: Django CSRF Protection, Password Hashing, Authentication Decorators & Mixins
+- **Security**: Django CSRF Protection, Password Hashing, Authentication Decorators & Mixins, Open Redirect Prevention, Authorization Checks
 
 ---
 
-## App Architecture
+## App Architecture & Features
 
 ConnectSphere enforces strict separation of concerns across 8 custom Django app modules:
 
-1. **`accounts`**: Custom User model (`AbstractUser`), Registration, Login/Logout views, Authentication forms, and signals.
-2. **`profiles`**: User Profiles, Experience history, Education history, and Skills management.
-3. **`network`**: Connection requests (`pending`, `accepted`, `rejected`, `cancelled`) and Follow/Unfollow systems.
+1. **`accounts`**: Custom User model (`AbstractUser`), Registration, Login/Logout views, Authentication forms with email/username support, open redirect protection, and signals.
+2. **`profiles`**: Public & Self User Profiles, Profile Header & Banner, Headline, Bio/About, Location, Website, Phone, Profile Picture uploads, Work Experience CRUD, Education history CRUD, and Skill management with authorization controls.
+3. **`network`**: Professional Network Hub dashboard (`/network/`), Follow & Unfollow mechanism, Connection Requests (`pending`, `accepted`, `rejected`, `cancelled`), Request Withdrawal, Connection Removal, Follower/Following lists, and People You May Know recommendations.
 4. **`posts`**: Feed Posts, Comments, and Likes.
 5. **`companies`**: Company directory and organization profiles.
 6. **`jobs`**: Job postings, search/filters, and Job Applications.
@@ -35,7 +35,7 @@ ConnectSphere enforces strict separation of concerns across 8 custom Django app 
 - **`Experience`**, **`Education`**, **`Skill`**: Related professional profile entities.
 - **`Company`**: Organization entity supporting job postings.
 - **`Post`**, **`Comment`**, **`Like`**: Content and social interactions (`unique_together` on user/post like).
-- **`Follow`**, **`Connection`**: Social connections with directional and self-referential validation rules.
+- **`Follow`**, **`Connection`**: Social connections with database `CheckConstraint` preventing self-follow and self-connection.
 - **`Job`**, **`JobApplication`**: Career opportunities & candidate applications (`unique_together` on job/applicant).
 - **`Message`**: Direct messages with read status.
 - **`Notification`**: Activity alerts targeted to users.
@@ -94,7 +94,7 @@ python manage.py test
 
 Run specific app tests:
 ```bash
-python manage.py test accounts
+python manage.py test accounts profiles network
 ```
 
 ---
@@ -105,3 +105,10 @@ python manage.py test accounts
 - `feat: initialize django project and app structure`
 - `feat: add core database schema and migrations`
 - `feat: implement authentication and admin configuration`
+- `fix: resolve model check constraints and enhance authentication error handling`
+- `fix(accounts): refine open redirect validation, username/email whitespace handling, and test coverage`
+
+### Stage 2: User Profiles, Experience, Education, Skills, Followers & Connections
+- `feat: implement user profiles and professional information`
+- `feat: implement follow and follower system`
+- `feat: implement connection request system`

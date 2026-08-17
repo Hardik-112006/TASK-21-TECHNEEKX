@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}My Network — ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h3 class="fw-bold mb-4"><i class="fa-solid fa-user-group text-primary me-2"></i> Professional Network Hub</h3>
+
+    <div class="row g-4">
+        <!-- Main Network Column -->
+        <div class="col-lg-8">
+            <!-- Incoming Pending Invitations -->
+            {% if pending_incoming %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <i class="fa-solid fa-envelope-open-text text-warning me-2"></i> Pending Invitations 
+                        <span class="badge bg-warning text-dark ms-2">{{ pending_incoming.count }}</span>
+                    </h5>
+
+                    <div class="list-group list-group-flush">
+                        {% for req in pending_incoming %}
+                            <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if req.sender.profile.profile_picture %}
+                                        <img src="{{ req.sender.profile.profile_picture.url }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-indigo text-white d-flex align-items-center justify-content-center fw-bold" style="width: 50px; height: 50px; background: #4f46e5;">
+                                            {{ req.sender.username|slice:":2"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'profiles:profile_detail' username=req.sender.username %}" class="fw-bold text-dark text-decoration-none d-block">
+                                            {{ req.sender.get_full_name|default:req.sender.username }}
+                                        </a>
+                                        <div class="text-secondary small">{{ req.sender.profile.headline|default:"Professional Member" }}</div>
+                                        <div class="text-muted extra-small"><i class="fa-regular fa-clock me-1"></i> {{ req.created_at|timesince }} ago</div>
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2">
+                                    <form method="post" action="{% url 'network:accept_request' pk=req.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Accept</button>
+                                    </form>
+                                    <form method="post" action="{% url 'network:reject_request' pk=req.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Ignore</button>
+                                    </form>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Outgoing Sent Invitations -->
+            {% if pending_outgoing %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">
+                        <i class="fa-solid fa-paper-plane text-info me-2"></i> Sent Invitations 
+                        <span class="badge bg-light text-dark border ms-2">{{ pending_outgoing.count }}</span>
+                    </h5>
+
+                    <div class="list-group list-group-flush">
+                        {% for req in pending_outgoing %}
+                            <div class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if req.receiver.profile.profile_picture %}
+                                        <img src="{{ req.receiver.profile.profile_picture.url }}" class="rounded-circle" style="width: 45px; height: 45px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 45px; height: 45px;">
+                                            {{ req.receiver.username|slice:":2"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'profiles:profile_detail' username=req.receiver.username %}" class="fw-semibold text-dark text-decoration-none d-block">
+                                            {{ req.receiver.get_full_name|default:req.receiver.username }}
+                                        </a>
+                                        <div class="text-muted small">{{ req.receiver.profile.headline|default:"Professional Member" }}</div>
+                                    </div>
+                                </div>
+                                <form method="post" action="{% url 'network:cancel_request' pk=req.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Withdraw</button>
+                                </form>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Recommendations / People to Connect With -->
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-compass text-primary me-2"></i> People You May Know</h5>
+                
+                <div class="row g-3">
+                    {% for person in recommendations %}
+                        <div class="col-md-6">
+                            <div class="card border rounded-3 p-3 text-center h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    {% if person.profile.profile_picture %}
+                                        <img src="{{ person.profile.profile_picture.url }}" class="rounded-circle mx-auto mb-2" style="width: 65px; height: 65px; object-fit: cover;">
+                                    {% else %}
+                                        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold mx-auto mb-2 fs-4" style="width: 65px; height: 65px;">
+                                            {{ person.username|slice:":2"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <a href="{% url 'profiles:profile_detail' username=person.username %}" class="fw-bold text-dark text-decoration-none d-block text-truncate">
+                                        {{ person.get_full_name|default:person.username }}
+                                    </a>
+                                    <p class="text-muted small mb-2 text-truncate" style="max-width: 100%;">
+                                        {{ person.profile.headline|default:"ConnectSphere Professional" }}
+                                    </p>
+                                </div>
+                                <div class="mt-2">
+                                    <form method="post" action="{% url 'network:connect' username=person.username %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-primary rounded-pill w-100 fw-semibold">
+                                            <i class="fa-solid fa-user-plus me-1"></i> Connect
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted fst-italic mb-0">No new recommendations available at the moment.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Connections Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                <h6 class="fw-bold mb-3"><i class="fa-solid fa-users me-2 text-primary"></i> Your Connections ({{ accepted_connections.count }})</h6>
+
+                {% if accepted_connections %}
+                    <div class="list-group list-group-flush">
+                        {% for conn in accepted_connections %}
+                            {% with other_user=conn.sender|default:conn.receiver %}
+                                {% if other_user == user %}
+                                    {% with target_user=conn.receiver %}
+                                        <a href="{% url 'profiles:profile_detail' username=target_user.username %}" class="list-group-item px-0 py-2 d-flex align-items-center gap-2 border-0 text-decoration-none">
+                                            {% if target_user.profile.profile_picture %}
+                                                <img src="{{ target_user.profile.profile_picture.url }}" class="rounded-circle" style="width: 36px; height: 36px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold small" style="width: 36px; height: 36px;">
+                                                    {{ target_user.username|slice:":2"|upper }}
+                                                </div>
+                                            {% endif %}
+                                            <div class="text-truncate">
+                                                <span class="fw-semibold text-dark d-block text-truncate small">{{ target_user.get_full_name|default:target_user.username }}</span>
+                                                <span class="text-muted extra-small d-block text-truncate">{{ target_user.profile.headline|default:"Member" }}</span>
+                                            </div>
+                                        </a>
+                                    {% endwith %}
+                                {% else %}
+                                    <a href="{% url 'profiles:profile_detail' username=other_user.username %}" class="list-group-item px-0 py-2 d-flex align-items-center gap-2 border-0 text-decoration-none">
+                                        {% if other_user.profile.profile_picture %}
+                                            <img src="{{ other_user.profile.profile_picture.url }}" class="rounded-circle" style="width: 36px; height: 36px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold small" style="width: 36px; height: 36px;">
+                                                {{ other_user.username|slice:":2"|upper }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="text-truncate">
+                                            <span class="fw-semibold text-dark d-block text-truncate small">{{ other_user.get_full_name|default:other_user.username }}</span>
+                                            <span class="text-muted extra-small d-block text-truncate">{{ other_user.profile.headline|default:"Member" }}</span>
+                                        </div>
+                                    </a>
+                                {% endif %}
+                            {% endwith %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small fst-italic mb-0">No active connections yet. Send connection requests to build your network!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
