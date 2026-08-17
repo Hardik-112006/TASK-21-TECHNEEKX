@@ -25,109 +25,137 @@
 <body>
 
     <!-- Navigation Header -->
-    <nav class="navbar navbar-expand-lg navbar-dark navbar-connect sticky-top">
-        <div class="container">
-            <a class="navbar-brand navbar-brand-custom me-3" href="{% url 'root_landing' %}">
-                <i class="fa-solid fa-globe"></i> ConnectSphere
-            </a>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-connect sticky-top" aria-label="Main Navigation">
+            <div class="container">
+                <a class="navbar-brand navbar-brand-custom me-3" href="{% url 'root_landing' %}">
+                    <i class="fa-solid fa-globe"></i> ConnectSphere
+                </a>
 
-            <!-- Navbar Global Search Input -->
-            <form class="d-none d-md-flex me-auto my-1" style="max-width: 280px;" method="get" action="{% url 'global_search' %}">
-                <div class="input-group input-group-sm">
-                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                    <input class="form-control border-start-0 ps-0" type="search" name="q" placeholder="Search ConnectSphere..." aria-label="Search">
+                <!-- Navbar Global Search Input -->
+                <form class="d-none d-md-flex me-auto my-1" style="max-width: 280px;" method="get" action="{% url 'global_search' %}">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input class="form-control border-start-0 ps-0" type="search" name="q" placeholder="Search ConnectSphere..." aria-label="Search">
+                    </div>
+                </form>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-dark navbar-nav ms-auto align-items-center gap-1">
+                        {% if user.is_authenticated %}
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'posts:feed' %}">
+                                    <i class="fa-solid fa-house"></i> Home
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'network:dashboard' %}">
+                                    <i class="fa-solid fa-user-group"></i> Network
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
+                                    <i class="fa-solid fa-briefcase"></i> Jobs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
+                                    <i class="fa-solid fa-building"></i> Companies
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom position-relative" href="{% url 'direct_messages:inbox' %}">
+                                    <i class="fa-solid fa-comments"></i> Messages
+                                    {% if unread_messages_count > 0 %}
+                                        <span class="badge rounded-pill bg-danger nav-badge">{{ unread_messages_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom position-relative" href="{% url 'user_notifications:notification_list' %}">
+                                    <i class="fa-solid fa-bell"></i> Notifications
+                                    {% if unread_notifications_count > 0 %}
+                                        <span class="badge rounded-pill bg-warning text-dark nav-badge">{{ unread_notifications_count }}</span>
+                                    {% endif %}
+                                </a>
+                            </li>
+                            
+                            <!-- Profile Avatar Dropdown Menu -->
+                            <li class="nav-item dropdown ms-lg-2">
+                                <a class="nav-link nav-link-custom dropdown-toggle d-flex align-items-center gap-2" href="#" id="profileDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    {% if user.profile.avatar %}
+                                        <img src="{{ user.profile.avatar.url }}" alt="{{ user.username }}" class="rounded-circle" style="width:28px; height:28px; object-fit:cover;">
+                                    {% else %}
+                                        <div class="avatar-placeholder avatar-sm" style="width:28px; height:28px; font-size:0.75rem;">
+                                            {{ user.username|slice:":1"|upper }}
+                                        </div>
+                                    {% endif %}
+                                    <span class="d-none d-lg-inline fw-semibold" style="font-size:0.9rem;">Me</span>
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-3 mt-2" aria-labelledby="profileDropdown">
+                                    <li class="px-3 py-2 border-bottom">
+                                        <div class="fw-bold text-dark">{{ user.get_full_name|default:user.username }}</div>
+                                        <small class="text-muted d-block text-truncate" style="max-width: 180px;">{{ user.profile.headline|default:"ConnectSphere Member" }}</small>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{% url 'profiles:my_profile' %}">
+                                            <i class="fa-solid fa-user me-2 text-primary"></i> View Profile
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2" href="{% url 'accounts:settings' %}">
+                                            <i class="fa-solid fa-gear me-2 text-secondary"></i> Settings & Privacy
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li>
+                                        <a class="dropdown-item py-2 text-danger fw-semibold" href="{% url 'accounts:logout' %}">
+                                            <i class="fa-solid fa-right-from-bracket me-2"></i> Sign Out
+                                        </a>
+                                    </li>
+                                </ul>
+                            </li>
+                        {% else %}
+                            <li class="nav-item d-md-none">
+                                <a class="nav-link nav-link-custom" href="{% url 'global_search' %}">
+                                    <i class="fa-solid fa-magnifying-glass"></i> Search
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
+                                    <i class="fa-solid fa-briefcase"></i> Jobs
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
+                                    <i class="fa-solid fa-building"></i> Companies
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom" href="{% url 'accounts:login' %}">
+                                    <i class="fa-solid fa-right-to-bracket"></i> Login
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-sm btn-primary-custom ms-2" href="{% url 'accounts:register' %}">
+                                    Join Now
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
                 </div>
-            </form>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarContent">
-                <ul class="navbar-dark navbar-nav ms-auto align-items-center gap-1">
-                    {% if user.is_authenticated %}
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'posts:feed' %}">
-                                <i class="fa-solid fa-house"></i> Feed
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'network:dashboard' %}">
-                                <i class="fa-solid fa-user-group"></i> Network
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
-                                <i class="fa-solid fa-briefcase"></i> Jobs
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
-                                <i class="fa-solid fa-building"></i> Companies
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom position-relative" href="{% url 'direct_messages:inbox' %}">
-                                <i class="fa-solid fa-comments"></i> Messaging
-                                {% if unread_messages_count > 0 %}
-                                    <span class="badge rounded-pill bg-danger nav-badge">{{ unread_messages_count }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom position-relative" href="{% url 'user_notifications:notification_list' %}">
-                                <i class="fa-solid fa-bell"></i> Notifications
-                                {% if unread_notifications_count > 0 %}
-                                    <span class="badge rounded-pill bg-warning text-dark nav-badge">{{ unread_notifications_count }}</span>
-                                {% endif %}
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'profiles:my_profile' %}">
-                                <i class="fa-solid fa-user"></i> Profile
-                            </a>
-                        </li>
-                        <li class="nav-item ms-lg-2">
-                            <a class="btn btn-sm btn-outline-light rounded-pill px-3" href="{% url 'accounts:logout' %}">
-                                <i class="fa-solid fa-right-from-bracket"></i> Logout
-                            </a>
-                        </li>
-                    {% else %}
-                        <li class="nav-item d-md-none">
-                            <a class="nav-link nav-link-custom" href="{% url 'global_search' %}">
-                                <i class="fa-solid fa-magnifying-glass"></i> Search
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
-                                <i class="fa-solid fa-briefcase"></i> Jobs
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
-                                <i class="fa-solid fa-building"></i> Companies
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'accounts:login' %}">
-                                <i class="fa-solid fa-right-to-bracket"></i> Login
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="btn btn-sm btn-primary-custom ms-2" href="{% url 'accounts:register' %}">
-                                Join Now
-                            </a>
-                        </li>
-                    {% endif %}
-                </ul>
             </div>
-        </div>
-    </nav>
+        </nav>
+    </header>
 
     <!-- Flash Messages Container -->
-    <div class="container mt-3">
+    <div class="container mt-3" aria-live="polite">
         {% if messages %}
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
                     <i class="fa-solid fa-circle-info me-2"></i> {{ message }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                 </div>
@@ -140,8 +168,30 @@
         {% block content %}{% endblock %}
     </main>
 
+    <!-- Global Confirmation Modal -->
+    <div class="modal fade" id="confirmActionModal" tabindex="-1" aria-labelledby="confirmActionModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow-lg border-0">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark" id="confirmActionModalLabel">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-secondary" id="confirmActionModalBody">
+                    Are you sure you want to proceed with this action? This action cannot be undone.
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-pill border px-3" data-bs-dismiss="modal">Cancel</button>
+                    <form id="confirmActionForm" method="post" action="">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger rounded-pill px-4" id="confirmActionBtn">Confirm Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Footer -->
-    <footer class="text-center">
+    <footer class="text-center py-4">
         <div class="container">
             <p class="mb-0">&copy; 2026 ConnectSphere Professional Platform. Built with Django & Bootstrap 5.</p>
         </div>
@@ -149,6 +199,16 @@
 
     <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Global Confirmation Modal trigger helper
+        function showConfirmModal(actionUrl, messageText, btnText) {
+            document.getElementById('confirmActionForm').action = actionUrl;
+            if (messageText) document.getElementById('confirmActionModalBody').innerText = messageText;
+            if (btnText) document.getElementById('confirmActionBtn').innerText = btnText;
+            const modal = new bootstrap.Modal(document.getElementById('confirmActionModal'));
+            modal.show();
+        }
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>
