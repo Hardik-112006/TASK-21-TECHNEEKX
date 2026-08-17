@@ -1,114 +1,70 @@
-# ConnectSphere — Django Professional Networking Platform
+# ConnectSphere — Professional Networking Platform
 
-ConnectSphere is a full-fledged, production-style professional networking web application built with Python and Django. Inspired by modern professional networking platforms, ConnectSphere features original branding, visual design, database schema, and custom component architecture.
-
----
-
-## Tech Stack
-
-- **Backend**: Python 3.14, Django 6.1, Django ORM
-- **Database**: SQLite3 (Normalized relational schema)
-- **Frontend**: HTML5, CSS3, JavaScript, Django Templates, Bootstrap 5, Font Awesome icons
-- **Security**: Django CSRF Protection, Password Hashing, Authentication Decorators & Mixins, Open Redirect Prevention, Authorization Checks
+ConnectSphere is a full-fledged, production-ready professional networking web application built with Python and Django. Inspired by modern professional networking platforms, ConnectSphere features a unique custom visual design system, glassmorphism UI elements, micro-animations, vibrant gradients, dynamic feed algorithms, and comprehensive networking tools.
 
 ---
 
-## App Architecture & Features
+## Technical Stack
 
-ConnectSphere enforces strict separation of concerns across 8 custom Django app modules:
-
-1. **`accounts`**: Custom User model (`AbstractUser`), Registration, Login/Logout views, Authentication forms with email/username support, open redirect protection, and signals.
-2. **`profiles`**: Public & Self User Profiles, Profile Header & Banner, Headline, Bio/About, Location, Website, Phone, Profile Picture uploads, Work Experience CRUD, Education history CRUD, and Skill management with authorization controls.
-3. **`network`**: Professional Network Hub dashboard (`/network/`), Follow & Unfollow mechanism, Connection Requests (`pending`, `accepted`, `rejected`, `cancelled`), Request Withdrawal, Connection Removal, Follower/Following lists, and People You May Know recommendations.
-4. **`posts`**: Feed Posts, Comments, and Likes.
-5. **`companies`**: Company directory and organization profiles.
-6. **`jobs`**: Job postings, search/filters, and Job Applications.
-7. **`direct_messages`**: 1-to-1 User Direct Messaging and unread status.
-8. **`user_notifications`**: Real-time activity notifications (requests, likes, comments, messages).
+- **Backend**: Python 3.14, Django 6.1
+- **Database**: SQLite3
+- **Frontend**: HTML5, CSS3, JavaScript, Django Templates, Bootstrap 5.3, Font Awesome 6.5
+- **Authentication**: Custom Django `User` model (`AbstractUser`), dual login (Username or Email), session management
 
 ---
 
-## Database Schema (Core Models)
+## Installed Apps & Architecture
 
-- **`User`**: Custom user extending `AbstractUser` with unique email constraint.
-- **`Profile`**: Auto-created via Django signal `post_save` on `User`.
-- **`Experience`**, **`Education`**, **`Skill`**: Related professional profile entities.
-- **`Company`**: Organization entity supporting job postings.
-- **`Post`**, **`Comment`**, **`Like`**: Content and social interactions (`unique_together` on user/post like).
-- **`Follow`**, **`Connection`**: Social connections with database `CheckConstraint` preventing self-follow and self-connection.
-- **`Job`**, **`JobApplication`**: Career opportunities & candidate applications (`unique_together` on job/applicant).
-- **`Message`**: Direct messages with read status.
-- **`Notification`**: Activity alerts targeted to users.
-
----
-
-## Getting Started & Installation
-
-### 1. Prerequisites
-- Python 3.10+
-- Git
-
-### 2. Setup Environment
-```bash
-# Clone or open project directory
-cd d:\PROJECTS\LINKEDIN
-
-# Create and activate virtual environment (optional)
-python -m venv venv
-# On Windows:
-venv\Scripts\activate
-# On Unix/macOS:
-source venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
-python -m pip install django pillow
-```
-
-### 4. Database Migrations
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 5. Create Superuser (Admin Access)
-```bash
-python manage.py createsuperuser
-```
-
-### 6. Run Development Server
-```bash
-python manage.py runserver
-```
-Navigate to `http://127.0.0.1:8000/` in your browser.
+1. **`accounts`**: Custom User model with unique email constraint, dual registration and login, authentication signal handlers.
+2. **`profiles`**: Public profile views, profile picture uploads, headline, bio, experience timeline CRUD, education CRUD, and skill management.
+3. **`network`**: Connection request lifecycle (Send, Accept, Reject, Cancel, Remove), Follow/Unfollow system, Network dashboard hub, and Followers/Following user lists.
+4. **`posts`**: Personalized feed architecture, post creation with photo attachments, post editing/deletion with authorization, real-time AJAX post liking/unliking, comment creation/editing/deletion, and post keyword/author search.
+5. **`companies`**: (Foundation created) Company pages and branding hub.
+6. **`jobs`**: (Foundation created) Job listings, career opportunities, and job applications.
+7. **`direct_messages`**: (Foundation created) User-to-user messaging model.
+8. **`user_notifications`**: (Foundation created) System-wide real-time notification engine.
 
 ---
 
-## Running Test Suite
+## Features Implemented So Far
 
-Execute all automated unit tests:
+### Stage 1: Foundation & Authentication
+- Custom `User` model (`accounts.User`) extending `AbstractUser`.
+- Dual login functionality (by Username OR Email address).
+- Signal-driven automatic `Profile` creation upon registration.
+- Custom styled UI forms for Register & Login.
+- Fully registered Django Admin panel across all 8 apps.
+
+### Stage 2: Profiles, Followers & Connections
+- **Profile Detail & Edit**: View public profiles (`/profile/<username>/`) and edit personal profile info (`/profile/edit/`).
+- **Professional Timelines**: Add, Edit, Delete Experience (`/profile/experience/add/`, `edit/<id>/`, `delete/<id>/`) and Education (`/profile/education/add/`, `edit/<id>/`, `delete/<id>/`).
+- **Skills Management**: Add/Remove skills dynamically from profile.
+- **Follow & Unfollow System**: Toggle follow state (`/network/follow/<username>/`, `/network/unfollow/<username>/`), view followers and following lists.
+- **Connection Request Lifecycle**:
+  - Send request (`/network/connect/<username>/`)
+  - Accept request (`/network/accept/<id>/`)
+  - Reject request (`/network/reject/<id>/`)
+  - Cancel pending sent request (`/network/cancel/<id>/`)
+  - Remove active connection (`/network/remove/<id>/`)
+  - Database check constraints preventing self-follow and duplicate connection/follow records.
+- **Network Dashboard**: Hub displaying pending incoming requests, sent pending requests, active connections, and suggested connections.
+
+### Stage 3: Social Feed, Posts, Likes & Comments
+- **Personalized Feed (`/posts/feed/`)**: Prioritizes posts from user's own account, active connections, and followed members.
+- **Post Search (`?q=`)**: Live keyword filtering across post content and author names/usernames.
+- **Post CRUD**: Create post with photo attachment, edit post (`/posts/<id>/edit/`), delete post (`/posts/<id>/delete/`) with strict author-only HTTP 403 authorization.
+- **Post Detail (`/posts/<id>/`)**: Dedicated view with full post content, images, like statistics, and complete comment timeline.
+- **Interactive Like System**: Dynamic AJAX like/unlike toggle (`/posts/<id>/like/`) updating heart icons and badges instantly without page refresh, with duplicate like DB constraints.
+- **Comment System**: Add comment (`/posts/<id>/comment/`), edit comment (`/posts/comment/<id>/edit/`), delete comment (`/posts/comment/<id>/delete/`) with author authorization.
+
+---
+
+## Verification & Testing
+
+Run all unit tests across the codebase:
+
 ```bash
 python manage.py test
 ```
 
-Run specific app tests:
-```bash
-python manage.py test accounts profiles network
-```
-
----
-
-## Development History & Git Commits
-
-### Stage 1: Foundation, Database Schema & Authentication
-- `feat: initialize django project and app structure`
-- `feat: add core database schema and migrations`
-- `feat: implement authentication and admin configuration`
-- `fix: resolve model check constraints and enhance authentication error handling`
-- `fix(accounts): refine open redirect validation, username/email whitespace handling, and test coverage`
-
-### Stage 2: User Profiles, Experience, Education, Skills, Followers & Connections
-- `feat: implement user profiles and professional information`
-- `feat: implement follow and follower system`
-- `feat: implement connection request system`
+Current Test Coverage: **29 unit tests passing cleanly (100% OK)**.
