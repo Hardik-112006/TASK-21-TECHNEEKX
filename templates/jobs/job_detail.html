@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} — ConnectSphere Jobs{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center g-4">
+
+        <!-- Main Job Detail Column -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+
+                <!-- Header Actions -->
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom">
+                    <a href="{% url 'jobs:job_list' %}" class="btn btn-outline-secondary btn-sm rounded-pill">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Back to Jobs
+                    </a>
+
+                    {% if is_poster %}
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'jobs:job_applicants' pk=job.pk %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                <i class="fa-solid fa-users me-1"></i> Applicants ({{ applications_count }})
+                            </a>
+                            <a href="{% url 'jobs:job_edit' pk=job.pk %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                                <i class="fa-solid fa-pen me-1"></i> Edit
+                            </a>
+                            <form method="post" action="{% url 'jobs:job_close' pk=job.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm {% if job.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %} rounded-pill">
+                                    {% if job.is_active %}<i class="fa-solid fa-lock me-1"></i> Close Job{% else %}<i class="fa-solid fa-lock-open me-1"></i> Reopen Job{% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Job Banner -->
+                <div class="d-flex align-items-start gap-3 mb-4">
+                    {% if job.company and job.company.logo %}
+                        <img src="{{ job.company.logo.url }}" class="rounded-4 border" style="width: 75px; height: 75px; object-fit: cover;">
+                    {% else %}
+                        <div class="rounded-4 bg-indigo text-white d-flex align-items-center justify-content-center fw-bold fs-2" style="width: 75px; height: 75px; background: #4f46e5;">
+                            {% if job.company %}{{ job.company.name|slice:":2"|upper }}{% else %}CS{% endif %}
+                        </div>
+                    {% endif %}
+
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">{{ job.title }}</h3>
+                        <div class="text-muted small mb-2">
+                            {% if job.company %}
+                                <a href="{% url 'companies:company_detail' pk=job.company.pk %}" class="text-primary fw-semibold text-decoration-none me-3">
+                                    <i class="fa-solid fa-building me-1"></i> {{ job.company.name }}
+                                </a>
+                            {% endif %}
+                            <span class="me-3"><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ job.location }}</span>
+                            {% if job.salary %}
+                                <span class="text-success fw-bold me-3"><i class="fa-solid fa-money-bill-wave me-1"></i> {{ job.salary }}</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge bg-light text-primary border rounded-pill px-3">{{ job.job_type }}</span>
+                            <span class="badge bg-light text-secondary border rounded-pill px-3">{{ job.get_experience_level_display }}</span>
+                            {% if job.is_active %}
+                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">Active Vacancy</span>
+                            {% else %}
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">Job Closed</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Overview Grid -->
+                <div class="row g-3 p-3 bg-light rounded-4 mb-4 text-center extra-small text-muted">
+                    <div class="col-4 border-end">
+                        <span class="d-block text-secondary">Posted On</span>
+                        <strong class="text-dark d-block fs-6 mt-1">{{ job.created_at|date:"M j, Y" }}</strong>
+                    </div>
+                    <div class="col-4 border-end">
+                        <span class="d-block text-secondary">Application Deadline</span>
+                        <strong class="text-dark d-block fs-6 mt-1">{% if job.deadline %}{{ job.deadline|date:"M j, Y" }}{% else %}Open Until Filled{% endif %}</strong>
+                    </div>
+                    <div class="col-4">
+                        <span class="d-block text-secondary">Posted By</span>
+                        <strong class="text-dark d-block fs-6 mt-1">{{ job.posted_by.get_full_name|default:job.posted_by.username }}</strong>
+                    </div>
+                </div>
+
+                <!-- Job Description -->
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-align-left text-primary me-2"></i> Job Description & Requirements</h5>
+                <div class="text-secondary lh-lg mb-4" style="white-space: pre-line;">{{ job.description }}</div>
+
+            </div>
+        </div>
+
+        <!-- Right Apply / Status Column -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 90px;">
+                <h5 class="fw-bold mb-3"><i class="fa-solid fa-paper-plane text-primary me-2"></i> Application</h5>
+
+                {% if user_application %}
+                    <div class="alert alert-info rounded-3 p-3 mb-0">
+                        <h6 class="fw-bold mb-1"><i class="fa-solid fa-circle-check text-success me-1"></i> Application Submitted</h6>
+                        <p class="extra-small mb-2 text-secondary">You submitted an application on {{ user_application.applied_at|date:"M j, Y" }}.</p>
+                        <div class="d-flex justify-content-between align-items-center extra-small">
+                            <span>Status:</span>
+                            <span class="badge rounded-pill {% if user_application.status == 'accepted' %}bg-success{% elif user_application.status == 'rejected' %}bg-danger{% elif user_application.status == 'shortlisted' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                {{ user_application.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                {% elif not job.is_active %}
+                    <div class="alert alert-secondary rounded-3 p-3 mb-0">
+                        <h6 class="fw-bold mb-1 text-danger"><i class="fa-solid fa-lock me-1"></i> Closed</h6>
+                        <p class="extra-small mb-0 text-muted">This job listing is closed and no longer accepting applications.</p>
+                    </div>
+                {% elif not user.is_authenticated %}
+                    <div class="text-center py-3">
+                        <p class="text-muted small mb-3">Sign in to your ConnectSphere account to submit your application.</p>
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary-custom rounded-pill w-100 mb-2">Log In to Apply</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-outline-secondary rounded-pill w-100 btn-sm">Create Account</a>
+                    </div>
+                {% else %}
+                    <!-- Application Form -->
+                    <form method="post" action="{% url 'jobs:job_apply' pk=job.pk %}" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="{{ application_form.cover_letter.id_for_label }}" class="form-label fw-semibold small">Cover Letter</label>
+                            {{ application_form.cover_letter }}
+                            {% if application_form.cover_letter.errors %}
+                                <div class="text-danger extra-small mt-1">{{ application_form.cover_letter.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ application_form.resume.id_for_label }}" class="form-label fw-semibold small">Attach Resume (PDF/DOC)</label>
+                            {{ application_form.resume }}
+                            {% if application_form.resume.errors %}
+                                <div class="text-danger extra-small mt-1">{{ application_form.resume.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary-custom rounded-pill w-100 py-2">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Submit Application
+                        </button>
+                    </form>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
