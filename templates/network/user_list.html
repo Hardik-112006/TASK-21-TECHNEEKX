@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ list_title }} — ConnectSphere{% endblock %}
 
 {% block content %}
 <div class="container py-4">
     <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
-        <h4 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i> {{ list_title }}</h4>
+        <h4 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-users text-primary me-2"></i> {{ list_title }}</h4>
         <a href="{% url 'profiles:profile_detail' username=profile_user.username %}" class="btn btn-outline-secondary btn-sm rounded-pill">
             <i class="fa-solid fa-arrow-left me-1"></i> Back to Profile
         </a>
@@ -14,27 +15,38 @@
     <div class="row g-3">
         {% for target in users_list %}
             <div class="col-md-6 col-lg-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 d-flex flex-row align-items-center gap-3">
-                    {% if target.profile.profile_picture %}
-                        <img src="{{ target.profile.profile_picture.url }}" class="rounded-circle" style="width: 60px; height: 60px; object-fit: cover;">
-                    {% else %}
-                        <div class="rounded-circle bg-indigo text-white d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 60px; height: 60px; background: #4f46e5;">
-                            {{ target.username|slice:":2"|upper }}
+                <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        {% if target.profile.profile_picture %}
+                            <img src="{{ target.profile.profile_picture.url }}" class="avatar-placeholder avatar-md" style="object-fit: cover;" alt="{{ target.username }}">
+                        {% else %}
+                            <div class="avatar-placeholder avatar-md">{{ target.username|slice:":1"|upper }}</div>
+                        {% endif %}
+                        <div class="overflow-hidden flex-grow-1">
+                            <a href="{% url 'profiles:profile_detail' username=target.username %}" class="fw-bold text-dark text-decoration-none d-block text-truncate">
+                                {{ target.get_full_name|default:target.username }}
+                            </a>
+                            <small class="text-secondary d-block text-truncate">{{ target.profile.headline|default:"ConnectSphere Member" }}</small>
+                            <small class="text-muted"><i class="fa-solid fa-location-dot me-1"></i>{{ target.profile.location|default:"Global" }}</small>
                         </div>
-                    {% endif %}
-                    <div class="text-truncate flex-grow-1">
-                        <a href="{% url 'profiles:profile_detail' username=target.username %}" class="fw-bold text-dark text-decoration-none d-block text-truncate">
-                            {{ target.get_full_name|default:target.username }}
+                    </div>
+                    <div class="d-flex gap-2 pt-2 border-top">
+                        <a href="{% url 'profiles:profile_detail' username=target.username %}" class="btn btn-sm btn-outline-primary rounded-pill flex-grow-1">
+                            <i class="fa-solid fa-user me-1"></i> View Profile
                         </a>
-                        <div class="text-secondary small text-truncate">{{ target.profile.headline|default:"ConnectSphere Professional" }}</div>
-                        <div class="text-muted extra-small"><i class="fa-solid fa-location-dot me-1"></i> {{ target.profile.location|default:"Global" }}</div>
+                        {% if target != user %}
+                            <a href="{% url 'direct_messages:conversation' username=target.username %}" class="btn btn-sm btn-outline-success rounded-pill">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </a>
+                        {% endif %}
                     </div>
                 </div>
             </div>
         {% empty %}
             <div class="col-12 text-center py-5">
-                <i class="fa-solid fa-user-slash display-4 text-muted mb-3"></i>
-                <p class="text-muted fs-5 mb-0">No users found in this list.</p>
+                <i class="fa-solid fa-user-slash fa-3x text-muted mb-3 opacity-50"></i>
+                <h5 class="fw-bold text-dark">No members found</h5>
+                <p class="text-muted small mb-0">This list is currently empty.</p>
             </div>
         {% endfor %}
     </div>
