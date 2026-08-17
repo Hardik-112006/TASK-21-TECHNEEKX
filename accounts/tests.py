@@ -29,7 +29,13 @@ class AccountsAuthTestCase(TestCase):
         # Check automatic Profile creation via signal
         self.assertTrue(Profile.objects.filter(user=user).exists())
 
-    def test_user_login_valid(self):
+    def test_duplicate_email_registration(self):
+        User.objects.create_user(username='existinguser', email='john@example.com', password='Password123!')
+        response = self.client.post(self.register_url, self.user_data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A user with that email already exists.")
+
+    def test_user_login_valid_username(self):
         user = User.objects.create_user(
             username='janedoe',
             email='jane@example.com',
@@ -37,6 +43,18 @@ class AccountsAuthTestCase(TestCase):
         )
         response = self.client.post(self.login_url, {
             'username': 'janedoe',
+            'password': 'Password123!'
+        })
+        self.assertRedirects(response, self.home_url)
+
+    def test_user_login_valid_email(self):
+        user = User.objects.create_user(
+            username='janedoe',
+            email='jane@example.com',
+            password='Password123!'
+        )
+        response = self.client.post(self.login_url, {
+            'username': 'jane@example.com',
             'password': 'Password123!'
         })
         self.assertRedirects(response, self.home_url)

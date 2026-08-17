@@ -9,6 +9,12 @@ class Follow(models.Model):
 
     class Meta:
         unique_together = ('follower', 'following')
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(follower=models.F('following')),
+                name='prevent_self_follow'
+            )
+        ]
 
     def clean(self):
         if self.follower == self.following:
@@ -33,6 +39,12 @@ class Connection(models.Model):
 
     class Meta:
         unique_together = ('sender', 'receiver')
+        constraints = [
+            models.CheckConstraint(
+                condition=~models.Q(sender=models.F('receiver')),
+                name='prevent_self_connection'
+            )
+        ]
 
     def clean(self):
         if self.sender == self.receiver:
