@@ -10,7 +10,7 @@ class AccountsAuthTestCase(TestCase):
         self.register_url = reverse('accounts:register')
         self.login_url = reverse('accounts:login')
         self.logout_url = reverse('accounts:logout')
-        self.home_url = reverse('accounts:home_redirect')
+        self.feed_url = reverse('posts:feed')
         self.user_data = {
             'username': 'johndoe',
             'first_name': 'John',
@@ -22,7 +22,7 @@ class AccountsAuthTestCase(TestCase):
 
     def test_user_registration(self):
         response = self.client.post(self.register_url, self.user_data)
-        self.assertRedirects(response, self.home_url)
+        self.assertRedirects(response, self.feed_url)
         self.assertTrue(User.objects.filter(username='johndoe').exists())
         user = User.objects.get(username='johndoe')
         self.assertEqual(user.email, 'john@example.com')
@@ -51,7 +51,7 @@ class AccountsAuthTestCase(TestCase):
             'username': 'janedoe',
             'password': 'Password123!'
         })
-        self.assertRedirects(response, self.home_url)
+        self.assertRedirects(response, self.feed_url)
 
     def test_user_login_valid_email(self):
         user = User.objects.create_user(
@@ -63,7 +63,7 @@ class AccountsAuthTestCase(TestCase):
             'username': 'jane@example.com',
             'password': 'Password123!'
         })
-        self.assertRedirects(response, self.home_url)
+        self.assertRedirects(response, self.feed_url)
 
     def test_open_redirect_prevention(self):
         user = User.objects.create_user(
@@ -76,8 +76,8 @@ class AccountsAuthTestCase(TestCase):
             'username': 'janedoe',
             'password': 'Password123!'
         })
-        # Should safely redirect to default home_url instead of external domain
-        self.assertRedirects(response, self.home_url)
+        # Should safely redirect to feed_url instead of external domain
+        self.assertRedirects(response, self.feed_url)
 
     def test_user_login_invalid(self):
         User.objects.create_user(
@@ -103,5 +103,5 @@ class AccountsAuthTestCase(TestCase):
         self.assertRedirects(response, self.login_url)
 
     def test_protected_route(self):
-        response = self.client.get(self.home_url)
-        self.assertRedirects(response, f"{self.login_url}?next={self.home_url}")
+        response = self.client.get(self.feed_url)
+        self.assertRedirects(response, f"{self.login_url}?next={self.feed_url}")

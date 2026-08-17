@@ -6,7 +6,7 @@ from django.shortcuts import redirect
 
 def root_redirect(request):
     if request.user.is_authenticated:
-        return redirect('profiles:my_profile')
+        return redirect('posts:feed')
     return redirect('accounts:login')
 
 urlpatterns = [
@@ -15,6 +15,7 @@ urlpatterns = [
     path('accounts/', include('accounts.urls', namespace='accounts')),
     path('profile/', include('profiles.urls', namespace='profiles')),
     path('network/', include('network.urls', namespace='network')),
+    path('posts/', include('posts.urls', namespace='posts')),
 ]
 
 if settings.DEBUG:

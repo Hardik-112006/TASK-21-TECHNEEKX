@@ -7,7 +7,7 @@ from .forms import UserRegisterForm, UserLoginForm
 
 def register_view(request):
     if request.user.is_authenticated:
-        return redirect('accounts:home_redirect')
+        return redirect('posts:feed')
         
     if request.method == 'POST':
         form = UserRegisterForm(request.POST)
@@ -15,7 +15,7 @@ def register_view(request):
             user = form.save()
             login(request, user)
             messages.success(request, f"Welcome to ConnectSphere, {user.first_name or user.username}! Your profile has been created.")
-            return redirect('accounts:home_redirect')
+            return redirect('posts:feed')
         else:
             messages.error(request, "Please correct the registration errors below.")
     else:
@@ -24,7 +24,7 @@ def register_view(request):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect('accounts:home_redirect')
+        return redirect('posts:feed')
         
     if request.method == 'POST':
         form = UserLoginForm(request, data=request.POST)
@@ -33,11 +33,10 @@ def login_view(request):
             login(request, user)
             messages.success(request, f"Welcome back, {user.first_name or user.username}!")
             
-            # Secure redirect validation against open redirects
             next_url = request.POST.get('next') or request.GET.get('next')
             if next_url and url_has_allowed_host_and_scheme(url=next_url, allowed_hosts={request.get_host()}):
                 return redirect(next_url)
-            return redirect('accounts:home_redirect')
+            return redirect('posts:feed')
         else:
             messages.error(request, "Invalid username/email or password.")
     else:
@@ -52,4 +51,4 @@ def logout_view(request):
 
 @login_required
 def home_redirect_view(request):
-    return render(request, 'home_temp.html', {'user': request.user})
+    return redirect('posts:feed')
