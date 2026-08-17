@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if query %}Search results for "{{ query }}"{% else %}Search — ConnectSphere{% endif %}{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <!-- Search Banner Header -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+            <form method="get" action="{% url 'global_search' %}">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-white border-end-0 text-muted ps-3"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input type="text" name="q" value="{{ query }}" class="form-control border-start-0 ps-0" placeholder="Search people, companies, jobs, posts..." autofocus>
+                    <input type="hidden" name="category" value="{{ category }}">
+                    <button class="btn btn-primary-custom px-4 fw-semibold" type="submit">Search</button>
+                </div>
+            </form>
+
+            {% if query %}
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-4 pt-2 border-top">
+                    <!-- Category Filter Pills -->
+                    <ul class="nav nav-pills search-filter-pills gap-2">
+                        <li class="nav-item">
+                            <a class="nav-link {% if category == 'all' %}active{% endif %}" href="{% url 'global_search' %}?q={{ query }}&category=all">
+                                All <span class="badge bg-light text-dark rounded-pill ms-1">{{ total_results }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if category == 'people' %}active{% endif %}" href="{% url 'global_search' %}?q={{ query }}&category=people">
+                                <i class="fa-solid fa-users me-1"></i> People <span class="badge bg-light text-dark rounded-pill ms-1">{{ people_count }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if category == 'company' %}active{% endif %}" href="{% url 'global_search' %}?q={{ query }}&category=company">
+                                <i class="fa-solid fa-building me-1"></i> Companies <span class="badge bg-light text-dark rounded-pill ms-1">{{ company_count }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if category == 'jobs' %}active{% endif %}" href="{% url 'global_search' %}?q={{ query }}&category=jobs">
+                                <i class="fa-solid fa-briefcase me-1"></i> Jobs <span class="badge bg-light text-dark rounded-pill ms-1">{{ job_count }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if category == 'posts' %}active{% endif %}" href="{% url 'global_search' %}?q={{ query }}&category=posts">
+                                <i class="fa-solid fa-newspaper me-1"></i> Posts <span class="badge bg-light text-dark rounded-pill ms-1">{{ post_count }}</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <small class="text-muted">Showing {{ total_results }} result{{ total_results|pluralize }} for "<strong>{{ query }}</strong>"</small>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if not query %}
+        <!-- Empty Query Landing State -->
+        <div class="card shadow-sm border-0 rounded-4 text-center p-5">
+            <div class="avatar-placeholder avatar-lg mx-auto mb-3">
+                <i class="fa-solid fa-compass"></i>
+            </div>
+            <h4 class="fw-bold text-dark">Explore ConnectSphere</h4>
+            <p class="text-muted max-w-md mx-auto mb-4" style="max-width: 500px;">
+                Find colleagues, dream job vacancies, innovative companies, and industry posts across the platform.
+            </p>
+            <div class="d-flex justify-content-center flex-wrap gap-2">
+                <a href="{% url 'global_search' %}?q=Developer" class="btn btn-outline-secondary rounded-pill btn-sm"># Developer</a>
+                <a href="{% url 'global_search' %}?q=Manager" class="btn btn-outline-secondary rounded-pill btn-sm"># Manager</a>
+                <a href="{% url 'global_search' %}?q=Tech" class="btn btn-outline-secondary rounded-pill btn-sm"># Tech</a>
+                <a href="{% url 'global_search' %}?q=Python" class="btn btn-outline-secondary rounded-pill btn-sm"># Python</a>
+            </div>
+        </div>
+    {% else %}
+        <!-- Search Results Grid -->
+        <div class="row g-4">
+            
+            <!-- People Results -->
+            {% if category == 'all' or category == 'people' %}
+                {% if people_results %}
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-2"></i> People</h5>
+                            {% if category == 'all' and people_count > 4 %}
+                                <a href="{% url 'global_search' %}?q={{ query }}&category=people" class="small fw-semibold text-primary">See all people ({{ people_count }}) &rarr;</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="row row-cols-1 row-cols-md-2 g-3">
+                            {% for person in people_results %}
+                                {% if category != 'all' or forloop.counter <= 4 %}
+                                    <div class="col">
+                                        <div class="card h-100 shadow-sm border-0 rounded-3 p-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if person.profile.avatar %}
+                                                    <img src="{{ person.profile.avatar.url }}" class="avatar-placeholder" style="object-fit:cover;" alt="{{ person.username }}">
+                                                {% else %}
+                                                    <div class="avatar-placeholder">{{ person.username|slice:":1"|upper }}</div>
+                                                {% endif %}
+
+                                                <div class="flex-grow-1 overflow-hidden">
+                                                    <h6 class="fw-bold mb-0 text-truncate">
+                                                        <a href="{% url 'profiles:profile_detail' person.username %}" class="text-dark text-decoration-none">
+                                                            {{ person.get_full_name|default:person.username }}
+                                                        </a>
+                                                    </h6>
+                                                    <small class="text-muted d-block text-truncate">
+                                                        {{ person.profile.headline|default:"ConnectSphere Member" }}
+                                                    </small>
+                                                    {% if person.profile.location %}
+                                                        <small class="text-muted d-block"><i class="fa-solid fa-location-dot me-1"></i>{{ person.profile.location }}</small>
+                                                    {% endif %}
+                                                </div>
+
+                                                <div>
+                                                    <a href="{% url 'profiles:profile_detail' person.username %}" class="btn btn-sm btn-outline-primary rounded-pill">
+                                                        View
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Companies Results -->
+            {% if category == 'all' or category == 'company' %}
+                {% if company_results %}
+                    <div class="col-12 mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-building text-info me-2"></i> Companies</h5>
+                            {% if category == 'all' and company_count > 4 %}
+                                <a href="{% url 'global_search' %}?q={{ query }}&category=company" class="small fw-semibold text-primary">See all companies ({{ company_count }}) &rarr;</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="row row-cols-1 row-cols-md-2 g-3">
+                            {% for company in company_results %}
+                                {% if category != 'all' or forloop.counter <= 4 %}
+                                    <div class="col">
+                                        <div class="card h-100 shadow-sm border-0 rounded-3 p-3">
+                                            <div class="d-flex align-items-center gap-3">
+                                                {% if company.logo %}
+                                                    <img src="{{ company.logo.url }}" class="avatar-placeholder rounded-3" style="object-fit:cover;" alt="{{ company.name }}">
+                                                {% else %}
+                                                    <div class="avatar-placeholder rounded-3 bg-secondary"><i class="fa-solid fa-building"></i></div>
+                                                {% endif %}
+
+                                                <div class="flex-grow-1 overflow-hidden">
+                                                    <h6 class="fw-bold mb-0 text-truncate">
+                                                        <a href="{% url 'companies:company_detail' company.pk %}" class="text-dark text-decoration-none">
+                                                            {{ company.name }}
+                                                        </a>
+                                                    </h6>
+                                                    <small class="text-muted d-block">{{ company.industry|default:"Enterprise" }}</small>
+                                                    <small class="text-muted d-block"><i class="fa-solid fa-location-dot me-1"></i>{{ company.location }}</small>
+                                                </div>
+
+                                                <div>
+                                                    <a href="{% url 'companies:company_detail' company.pk %}" class="btn btn-sm btn-outline-info rounded-pill">
+                                                        Visit
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Jobs Results -->
+            {% if category == 'all' or category == 'jobs' %}
+                {% if job_results %}
+                    <div class="col-12 mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-briefcase text-success me-2"></i> Jobs</h5>
+                            {% if category == 'all' and job_count > 4 %}
+                                <a href="{% url 'global_search' %}?q={{ query }}&category=jobs" class="small fw-semibold text-primary">See all jobs ({{ job_count }}) &rarr;</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="row row-cols-1 row-cols-md-2 g-3">
+                            {% for job in job_results %}
+                                {% if category != 'all' or forloop.counter <= 4 %}
+                                    <div class="col">
+                                        <div class="card h-100 shadow-sm border-0 rounded-3 p-3">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <div>
+                                                    <h6 class="fw-bold mb-1">
+                                                        <a href="{% url 'jobs:job_detail' job.pk %}" class="text-dark text-decoration-none">
+                                                            {{ job.title }}
+                                                        </a>
+                                                    </h6>
+                                                    <small class="text-muted d-block">
+                                                        {% if job.company %}{{ job.company.name }}{% else %}{{ job.posted_by.get_full_name|default:job.posted_by.username }}{% endif %}
+                                                        &bull; {{ job.location }}
+                                                    </small>
+                                                </div>
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill">
+                                                    {{ job.get_job_type_display }}
+                                                </span>
+                                            </div>
+
+                                            <p class="small text-secondary mb-3 line-clamp-2" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+                                                {{ job.description|striptags }}
+                                            </p>
+
+                                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                                <small class="text-muted">Posted {{ job.created_at|date:"b d" }}</small>
+                                                <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-sm btn-primary-custom rounded-pill">
+                                                    View Vacancy
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- Posts Results -->
+            {% if category == 'all' or category == 'posts' %}
+                {% if post_results %}
+                    <div class="col-12 mt-4">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-newspaper text-warning me-2"></i> Posts</h5>
+                            {% if category == 'all' and post_count > 4 %}
+                                <a href="{% url 'global_search' %}?q={{ query }}&category=posts" class="small fw-semibold text-primary">See all posts ({{ post_count }}) &rarr;</a>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex flex-column gap-3">
+                            {% for post in post_results %}
+                                {% if category != 'all' or forloop.counter <= 4 %}
+                                    <div class="card shadow-sm border-0 rounded-3 p-3">
+                                        <div class="d-flex align-items-center gap-3 mb-2">
+                                            {% if post.author.profile.avatar %}
+                                                <img src="{{ post.author.profile.avatar.url }}" class="avatar-placeholder avatar-sm" style="object-fit:cover;" alt="{{ post.author.username }}">
+                                            {% else %}
+                                                <div class="avatar-placeholder avatar-sm">{{ post.author.username|slice:":1"|upper }}</div>
+                                            {% endif %}
+
+                                            <div>
+                                                <h6 class="fw-bold mb-0">
+                                                    <a href="{% url 'profiles:profile_detail' post.author.username %}" class="text-dark text-decoration-none">
+                                                        {{ post.author.get_full_name|default:post.author.username }}
+                                                    </a>
+                                                </h6>
+                                                <small class="text-muted">{{ post.created_at|timesince }} ago</small>
+                                            </div>
+                                        </div>
+
+                                        <p class="card-text text-dark mb-2">
+                                            {{ post.content|linebreaksbr }}
+                                        </p>
+
+                                        <div class="d-flex align-items-center justify-content-between border-top pt-2 mt-2 text-muted small">
+                                            <div>
+                                                <span class="me-3"><i class="fa-solid fa-heart text-danger me-1"></i> {{ post.likes.count }}</span>
+                                                <span><i class="fa-solid fa-comment text-warning me-1"></i> {{ post.comments.count }}</span>
+                                            </div>
+                                            <a href="{% url 'posts:post_detail' post.pk %}" class="btn btn-sm btn-light border rounded-pill">
+                                                View Post
+                                            </a>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+
+            <!-- No Results Found -->
+            {% if total_results == 0 %}
+                <div class="col-12 text-center p-5 bg-white rounded-4 shadow-sm my-3">
+                    <i class="fa-solid fa-magnifying-glass fa-3x mb-3 text-secondary opacity-50"></i>
+                    <h5 class="fw-bold text-dark">No results found for "{{ query }}"</h5>
+                    <p class="text-muted mb-0 small">Try checking for typos or searching for a broader term.</p>
+                </div>
+            {% endif %}
+
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

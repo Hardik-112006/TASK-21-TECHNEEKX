@@ -109,3 +109,18 @@ class PostsTestCase(TestCase):
         self.assertContains(response, 'Alice Post')
         self.assertContains(response, 'Bob Post')
         self.assertNotContains(response, 'Charlie Post')
+
+    def test_global_search_view(self):
+        Post.objects.create(author=self.user1, content='Django Web Development Tips')
+        self.client.login(username='alice', password='Password123!')
+
+        # Empty search
+        response = self.client.get(reverse('global_search'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['total_results'], 0)
+
+        # Search query matching post and user
+        response = self.client.get(reverse('global_search'), {'q': 'Django'})
+        self.assertEqual(response.status_code, 200)
+        self.assertGreaterEqual(response.context['total_results'], 1)
+

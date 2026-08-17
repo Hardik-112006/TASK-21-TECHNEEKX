@@ -27,9 +27,18 @@
     <!-- Navigation Header -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-connect sticky-top">
         <div class="container">
-            <a class="navbar-brand navbar-brand-custom" href="{% url 'root_landing' %}">
+            <a class="navbar-brand navbar-brand-custom me-3" href="{% url 'root_landing' %}">
                 <i class="fa-solid fa-globe"></i> ConnectSphere
             </a>
+
+            <!-- Navbar Global Search Input -->
+            <form class="d-none d-md-flex me-auto my-1" style="max-width: 280px;" method="get" action="{% url 'global_search' %}">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <input class="form-control border-start-0 ps-0" type="search" name="q" placeholder="Search ConnectSphere..." aria-label="Search">
+                </div>
+            </form>
+
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
                 <span class="navbar-toggler-icon"></span>
             </button>
@@ -57,6 +66,22 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link nav-link-custom position-relative" href="{% url 'direct_messages:inbox' %}">
+                                <i class="fa-solid fa-comments"></i> Messaging
+                                {% if unread_messages_count > 0 %}
+                                    <span class="badge rounded-pill bg-danger nav-badge">{{ unread_messages_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom position-relative" href="{% url 'user_notifications:notification_list' %}">
+                                <i class="fa-solid fa-bell"></i> Notifications
+                                {% if unread_notifications_count > 0 %}
+                                    <span class="badge rounded-pill bg-warning text-dark nav-badge">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link nav-link-custom" href="{% url 'profiles:my_profile' %}">
                                 <i class="fa-solid fa-user"></i> Profile
                             </a>
@@ -67,6 +92,11 @@
                             </a>
                         </li>
                     {% else %}
+                        <li class="nav-item d-md-none">
+                            <a class="nav-link nav-link-custom" href="{% url 'global_search' %}">
+                                <i class="fa-solid fa-magnifying-glass"></i> Search
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
                                 <i class="fa-solid fa-briefcase"></i> Jobs
