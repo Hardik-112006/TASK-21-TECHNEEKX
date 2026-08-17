@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}My Job Applications — ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1"><i class="fa-solid fa-file-signature text-primary me-2"></i> My Job Applications</h3>
+                    <p class="text-muted small mb-0">Track status and review your submitted job applications.</p>
+                </div>
+                <a href="{% url 'jobs:job_list' %}" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="fa-solid fa-briefcase me-1"></i> Browse Jobs
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light extra-small text-uppercase text-secondary">
+                            <tr>
+                                <th class="py-3 px-4">Job Title & Company</th>
+                                <th class="py-3 px-3">Applied Date</th>
+                                <th class="py-3 px-3">Status</th>
+                                <th class="py-3 px-3">Resume</th>
+                                <th class="py-3 px-4 text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                                <tr>
+                                    <td class="py-3 px-4">
+                                        <h6 class="fw-bold mb-0">
+                                            <a href="{% url 'jobs:job_detail' pk=app.job.pk %}" class="text-dark text-decoration-none">{{ app.job.title }}</a>
+                                        </h6>
+                                        <span class="text-muted extra-small">
+                                            {% if app.job.company %}{{ app.job.company.name }}{% else %}Independent Recruiter{% endif %} &bull; {{ app.job.location }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3 text-muted extra-small">
+                                        {{ app.applied_at|date:"M j, Y" }}
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        <span class="badge rounded-pill px-3 py-1 {% if app.status == 'accepted' %}bg-success{% elif app.status == 'rejected' %}bg-danger{% elif app.status == 'shortlisted' %}bg-primary{% elif app.status == 'reviewing' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                            {{ app.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-3">
+                                        {% if app.resume %}
+                                            <a href="{{ app.resume.url }}" target="_blank" class="btn btn-sm btn-light border extra-small rounded-pill">
+                                                <i class="fa-solid fa-paperclip text-primary me-1"></i> Download
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted extra-small">None</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="py-3 px-4 text-end">
+                                        <a href="{% url 'jobs:job_detail' pk=app.job.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Job</a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="py-5 text-center text-muted">
+                                        <i class="fa-solid fa-file-circle-xmark display-4 mb-3 text-secondary"></i>
+                                        <h6>No job applications submitted yet</h6>
+                                        <p class="small mb-0">Browse open vacancies and start applying to launch your next career step!</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

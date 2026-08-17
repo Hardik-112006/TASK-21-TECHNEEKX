@@ -38,8 +38,9 @@ class Job(models.Model):
 
 class JobApplication(models.Model):
     STATUS_CHOICES = (
-        ('pending', 'Pending'),
-        ('reviewed', 'Reviewed'),
+        ('submitted', 'Submitted'),
+        ('reviewing', 'Reviewing'),
+        ('shortlisted', 'Shortlisted'),
         ('accepted', 'Accepted'),
         ('rejected', 'Rejected'),
     )
@@ -48,7 +49,7 @@ class JobApplication(models.Model):
     applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='job_applications')
     resume = models.FileField(upload_to='resumes/', blank=True, null=True)
     cover_letter = models.TextField(blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='submitted')
     applied_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

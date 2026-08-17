@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Applicants for {{ job.title }} — ConnectSphere Jobs{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3 class="fw-bold text-dark mb-1"><i class="fa-solid fa-users text-primary me-2"></i> Applicants for {{ job.title }}</h3>
+                    <p class="text-muted small mb-0">Review submitted resumes, cover letters, and update candidate statuses.</p>
+                </div>
+                <a href="{% url 'jobs:job_detail' pk=job.pk %}" class="btn btn-outline-secondary rounded-pill px-4">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Back to Job View
+                </a>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <div class="list-group list-group-flush">
+                    {% for app in applications %}
+                        <div class="list-group-item p-4">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <a href="{% url 'profiles:profile_detail' username=app.applicant.username %}">
+                                        {% if app.applicant.profile.profile_picture %}
+                                            <img src="{{ app.applicant.profile.profile_picture.url }}" class="rounded-circle" style="width: 50px; height: 50px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="rounded-circle bg-indigo text-white d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 50px; height: 50px; background: #4f46e5;">
+                                                {{ app.applicant.username|slice:":2"|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </a>
+                                    <div>
+                                        <h6 class="fw-bold mb-0">
+                                            <a href="{% url 'profiles:profile_detail' username=app.applicant.username %}" class="text-dark text-decoration-none">
+                                                {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                            </a>
+                                        </h6>
+                                        <div class="text-muted extra-small">{{ app.applicant.profile.headline|default:"Professional Member" }}</div>
+                                        <div class="text-muted extra-small"><i class="fa-regular fa-clock me-1"></i> Applied {{ app.applied_at|date:"F j, Y \a\t g:i A" }}</div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Update Form -->
+                                <form method="post" action="{% url 'jobs:update_application_status' pk=app.pk %}" class="d-flex align-items-center gap-2">
+                                    {% csrf_token %}
+                                    <select name="status" class="form-select form-select-sm rounded-pill" style="min-width: 140px;">
+                                        {% for val, label in status_choices %}
+                                            <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary-custom rounded-pill px-3">Update</button>
+                                </form>
+                            </div>
+
+                            {% if app.cover_letter %}
+                                <div class="p-3 bg-light rounded-3 mb-2 extra-small text-secondary">
+                                    <strong class="d-block text-dark mb-1"><i class="fa-solid fa-envelope-open-text me-1"></i> Cover Letter:</strong>
+                                    {{ app.cover_letter }}
+                                </div>
+                            {% endif %}
+
+                            <div class="d-flex justify-content-between align-items-center extra-small pt-2 border-top">
+                                <div>
+                                    {% if app.resume %}
+                                        <a href="{{ app.resume.url }}" target="_blank" class="btn btn-sm btn-outline-secondary rounded-pill extra-small">
+                                            <i class="fa-solid fa-file-arrow-down me-1"></i> Download Resume
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">No resume attached</span>
+                                    {% endif %}
+                                </div>
+
+                                <span class="badge rounded-pill px-3 py-1 {% if app.status == 'accepted' %}bg-success{% elif app.status == 'rejected' %}bg-danger{% elif app.status == 'shortlisted' %}bg-primary{% elif app.status == 'reviewing' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                                    Current Status: {{ app.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="p-5 text-center text-muted">
+                            <i class="fa-solid fa-users-slash display-4 mb-3 text-secondary"></i>
+                            <h6>No applications received for this job yet</h6>
+                            <p class="small mb-0">Check back later as professionals view and apply to your vacancy.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
