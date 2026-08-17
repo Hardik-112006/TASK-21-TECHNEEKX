@@ -26,10 +26,20 @@ class UserRegisterForm(UserCreationForm):
         model = User
         fields = ('username', 'first_name', 'last_name', 'email')
 
+    def clean_username(self):
+        username = self.cleaned_data.get('username')
+        if username:
+            username = username.strip()
+            if User.objects.filter(username__iexact=username).exists():
+                raise forms.ValidationError("A user with that username already exists.")
+        return username
+
     def clean_email(self):
         email = self.cleaned_data.get('email')
-        if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("A user with that email already exists.")
+        if email:
+            email = email.strip().lower()
+            if User.objects.filter(email__iexact=email).exists():
+                raise forms.ValidationError("A user with that email address already exists.")
         return email
 
     def __init__(self, *args, **kwargs):
@@ -53,6 +63,7 @@ class UserLoginForm(AuthenticationForm):
         password = self.cleaned_data.get('password')
 
         if username_or_email and password:
+            username_or_email = username_or_email.strip()
             lookup_username = username_or_email
             if '@' in username_or_email:
                 try:

@@ -33,7 +33,13 @@ class AccountsAuthTestCase(TestCase):
         User.objects.create_user(username='existinguser', email='john@example.com', password='Password123!')
         response = self.client.post(self.register_url, self.user_data)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "A user with that email already exists.")
+        self.assertContains(response, "A user with that email address already exists.")
+
+    def test_duplicate_username_registration(self):
+        User.objects.create_user(username='johndoe', email='different@example.com', password='Password123!')
+        response = self.client.post(self.register_url, self.user_data)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "A user with that username already exists.")
 
     def test_user_login_valid_username(self):
         user = User.objects.create_user(
@@ -57,6 +63,20 @@ class AccountsAuthTestCase(TestCase):
             'username': 'jane@example.com',
             'password': 'Password123!'
         })
+        self.assertRedirects(response, self.home_url)
+
+    def test_open_redirect_prevention(self):
+        user = User.objects.create_user(
+            username='janedoe',
+            email='jane@example.com',
+            password='Password123!'
+        )
+        # Attempt open redirect to malicious external site
+        response = self.client.post(f"{self.login_url}?next=https://malicious-site.com", {
+            'username': 'janedoe',
+            'password': 'Password123!'
+        })
+        # Should safely redirect to default home_url instead of external domain
         self.assertRedirects(response, self.home_url)
 
     def test_user_login_invalid(self):
