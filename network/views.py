@@ -3,8 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth import get_user_model
 from django.contrib import messages
 from django.db.models import Q
+from django.urls import reverse
 
 from .models import Follow, Connection
+from user_notifications.models import Notification
 
 User = get_user_model()
 
@@ -51,6 +53,13 @@ def follow_user_view(request, username):
         follow_obj, created = Follow.objects.get_or_create(follower=request.user, following=target_user)
         if created:
             messages.success(request, f"You are now following {target_user.get_full_name() or target_user.username}.")
+            Notification.objects.create(
+                recipient=target_user,
+                sender=request.user,
+                notification_type='follow',
+                message=f"{request.user.get_full_name() or request.user.username} started following you.",
+                target_url=reverse('profiles:profile_detail', kwargs={'username': request.user.username})
+            )
         else:
             messages.info(request, f"You are already following {target_user.username}.")
 
@@ -93,9 +102,23 @@ def send_connection_request_view(request, username):
             existing.status = 'pending'
             existing.save()
             messages.success(request, f"Connection request sent to {target_user.username}!")
+            Notification.objects.create(
+                recipient=target_user,
+                sender=request.user,
+                notification_type='connection_request',
+                message=f"{request.user.get_full_name() or request.user.username} sent you a connection request.",
+                target_url=reverse('network:dashboard')
+            )
     else:
         Connection.objects.create(sender=request.user, receiver=target_user, status='pending')
         messages.success(request, f"Connection request sent to {target_user.username}!")
+        Notification.objects.create(
+            recipient=target_user,
+            sender=request.user,
+            notification_type='connection_request',
+            message=f"{request.user.get_full_name() or request.user.username} sent you a connection request.",
+            target_url=reverse('network:dashboard')
+        )
 
     referer = request.META.get('HTTP_REFERER')
     if referer:
@@ -108,6 +131,14 @@ def accept_connection_request_view(request, pk):
     conn.status = 'accepted'
     conn.save()
     messages.success(request, f"You connected with {conn.sender.username}!")
+    
+    Notification.objects.create(
+        recipient=conn.sender,
+        sender=request.user,
+        notification_type='connection_accepted',
+        message=f"{request.user.get_full_name() or request.user.username} accepted your connection request.",
+        target_url=reverse('profiles:profile_detail', kwargs={'username': request.user.username})
+    )
 
     referer = request.META.get('HTTP_REFERER')
     if referer:

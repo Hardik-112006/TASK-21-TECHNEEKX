@@ -1,7 +1,12 @@
+# pyrefly: ignore [missing-import]
 from django.shortcuts import render, redirect, get_object_or_404
+# pyrefly: ignore [missing-import]
 from django.contrib.auth.decorators import login_required
+# pyrefly: ignore [missing-import]
 from django.contrib import messages
+# pyrefly: ignore [missing-import]
 from django.core.exceptions import PermissionDenied
+# pyrefly: ignore [missing-import]
 from django.db.models import Q
 from .models import Job, JobApplication
 from .forms import JobForm, JobApplicationForm

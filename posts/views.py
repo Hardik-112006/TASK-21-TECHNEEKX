@@ -135,6 +135,9 @@ def post_delete_view(request, pk):
         messages.success(request, "Post deleted successfully.")
     return redirect('posts:feed')
 
+from user_notifications.models import Notification
+from django.urls import reverse
+
 @login_required
 def toggle_like_view(request, pk):
     post = get_object_or_404(Post, pk=pk)
@@ -146,6 +149,14 @@ def toggle_like_view(request, pk):
     else:
         Like.objects.create(user=request.user, post=post)
         liked = True
+        if post.author != request.user:
+            Notification.objects.create(
+                recipient=post.author,
+                sender=request.user,
+                notification_type='post_like',
+                message=f"{request.user.get_full_name() or request.user.username} liked your post.",
+                target_url=reverse('posts:post_detail', kwargs={'pk': post.pk})
+            )
 
     likes_count = post.likes.count()
 
@@ -173,6 +184,14 @@ def comment_create_view(request, post_id):
             comment.author = request.user
             comment.save()
             messages.success(request, "Comment added!")
+            if post.author != request.user:
+                Notification.objects.create(
+                    recipient=post.author,
+                    sender=request.user,
+                    notification_type='post_comment',
+                    message=f"{request.user.get_full_name() or request.user.username} commented on your post.",
+                    target_url=reverse('posts:post_detail', kwargs={'pk': post.pk})
+                )
         else:
             messages.error(request, "Comment cannot be empty.")
     
