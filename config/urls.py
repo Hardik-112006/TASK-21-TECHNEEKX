@@ -16,6 +16,8 @@ urlpatterns = [
     path('profile/', include('profiles.urls', namespace='profiles')),
     path('network/', include('network.urls', namespace='network')),
     path('posts/', include('posts.urls', namespace='posts')),
+    path('companies/', include('companies.urls', namespace='companies')),
+    path('jobs/', include('jobs.urls', namespace='jobs')),
 ]
 
 if settings.DEBUG:

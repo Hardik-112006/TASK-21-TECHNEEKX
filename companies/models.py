@@ -1,6 +1,14 @@
 from django.db import models
+from django.conf import settings
 
 class Company(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='owned_companies'
+    )
     name = models.CharField(max_length=255)
     description = models.TextField()
     logo = models.ImageField(upload_to='company_logos/', blank=True, null=True)

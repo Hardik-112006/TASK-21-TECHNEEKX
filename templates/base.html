@@ -37,28 +37,28 @@
                 <ul class="navbar-dark navbar-nav ms-auto align-items-center gap-1">
                     {% if user.is_authenticated %}
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="{% url 'accounts:home_redirect' %}">
-                                <i class="fa-solid fa-house"></i> Home
+                            <a class="nav-link nav-link-custom" href="{% url 'posts:feed' %}">
+                                <i class="fa-solid fa-house"></i> Feed
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="#">
+                            <a class="nav-link nav-link-custom" href="{% url 'network:dashboard' %}">
                                 <i class="fa-solid fa-user-group"></i> Network
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="#">
+                            <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
                                 <i class="fa-solid fa-briefcase"></i> Jobs
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="#">
-                                <i class="fa-solid fa-comments"></i> Messages
+                            <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
+                                <i class="fa-solid fa-building"></i> Companies
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link nav-link-custom" href="#">
-                                <i class="fa-solid fa-bell"></i> Notifications
+                            <a class="nav-link nav-link-custom" href="{% url 'profiles:my_profile' %}">
+                                <i class="fa-solid fa-user"></i> Profile
                             </a>
                         </li>
                         <li class="nav-item ms-lg-2">
@@ -67,6 +67,16 @@
                             </a>
                         </li>
                     {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="{% url 'jobs:job_list' %}">
+                                <i class="fa-solid fa-briefcase"></i> Jobs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom" href="{% url 'companies:company_list' %}">
+                                <i class="fa-solid fa-building"></i> Companies
+                            </a>
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link nav-link-custom" href="{% url 'accounts:login' %}">
                                 <i class="fa-solid fa-right-to-bracket"></i> Login

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Companies — ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <!-- Header & Register Action -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1"><i class="fa-solid fa-building text-primary me-2"></i> Companies</h3>
+            <p class="text-muted small mb-0">Explore organization profiles and discover employment opportunities.</p>
+        </div>
+        {% if user.is_authenticated %}
+            <a href="{% url 'companies:company_create' %}" class="btn btn-primary-custom rounded-pill px-4">
+                <i class="fa-solid fa-plus me-1"></i> Register Company
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <form method="get" action="{% url 'companies:company_list' %}">
+            <div class="input-group">
+                <span class="input-group-text bg-light border-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                <input type="text" name="q" value="{{ search_query }}" class="form-control border-0 bg-light" placeholder="Search companies by name, industry, location...">
+                {% if search_query %}
+                    <a href="{% url 'companies:company_list' %}" class="btn btn-light"><i class="fa-solid fa-xmark"></i></a>
+                {% endif %}
+                <button type="submit" class="btn btn-primary-custom btn-sm px-4">Search</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Company Grid -->
+    <div class="row g-4">
+        {% for company in companies %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 h-100 p-3 position-relative d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% if company.logo %}
+                                <img src="{{ company.logo.url }}" class="rounded-3 border" style="width: 55px; height: 55px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded-3 bg-indigo text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 55px; height: 55px; background: #4f46e5;">
+                                    {{ company.name|slice:":2"|upper }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <h5 class="fw-bold mb-0">
+                                    <a href="{% url 'companies:company_detail' pk=company.pk %}" class="text-dark text-decoration-none">{{ company.name }}</a>
+                                </h5>
+                                <span class="badge bg-light text-primary border border-primary-subtle extra-small">{{ company.industry|default:"Industry" }}</span>
+                            </div>
+                        </div>
+
+                        <p class="text-secondary small line-clamp-2 mb-3">{{ company.description|truncatewords:20 }}</p>
+                    </div>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center extra-small text-muted">
+                        <span><i class="fa-solid fa-location-dot me-1 text-danger"></i> {{ company.location|default:"Global" }}</span>
+                        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                            <i class="fa-solid fa-briefcase me-1"></i> {{ company.active_jobs_count }} Open Jobs
+                        </span>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
+                    <i class="fa-solid fa-building-circle-exclamation display-4 text-muted mb-3"></i>
+                    <h5>No companies found</h5>
+                    <p class="text-muted small">Try searching with a different keyword or register a new company profile.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
