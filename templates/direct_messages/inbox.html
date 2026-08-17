@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Messages — ConnectSphere{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="messaging-card">
+        <div class="row g-0">
+            <!-- Left Column: Conversations List & Search -->
+            <div class="col-md-5 col-lg-4 conversation-list">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-light">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-comments text-primary me-2"></i> Messaging</h5>
+                    <a href="{% url 'direct_messages:start_conversation' %}" class="btn btn-sm btn-primary-custom rounded-pill">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> New
+                    </a>
+                </div>
+
+                <!-- Quick User Search -->
+                <div class="p-3 border-bottom">
+                    <form method="get" action="{% url 'direct_messages:inbox' %}">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-muted border-end-0"><i class="fa-solid fa-magnifying-glass"></i></span>
+                            <input type="text" name="q" value="{{ search_query }}" class="form-control border-start-0 ps-0" placeholder="Search people or messages...">
+                            {% if search_query %}
+                                <a href="{% url 'direct_messages:inbox' %}" class="btn btn-outline-secondary btn-sm d-flex align-items-center"><i class="fa-solid fa-xmark"></i></a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+
+                <!-- User Search Results (if search_query entered) -->
+                {% if search_query %}
+                    <div class="bg-light p-2 small fw-bold text-muted border-bottom">SEARCH RESULTS</div>
+                    {% if user_search_results %}
+                        {% for search_user in user_search_results %}
+                            <a href="{% url 'direct_messages:conversation' search_user.username %}" class="conversation-item d-flex align-items-center gap-3">
+                                {% if search_user.profile.avatar %}
+                                    <img src="{{ search_user.profile.avatar.url }}" class="avatar-placeholder" style="object-fit:cover;" alt="{{ search_user.username }}">
+                                {% else %}
+                                    <div class="avatar-placeholder">{{ search_user.username|slice:":1"|upper }}</div>
+                                {% endif %}
+                                <div class="overflow-hidden flex-grow-1">
+                                    <div class="fw-semibold text-dark">{{ search_user.get_full_name|default:search_user.username }}</div>
+                                    <small class="text-muted d-block text-truncate">@{{ search_user.username }}</small>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="p-3 text-center text-muted small">No users found matching "{{ search_query }}"</div>
+                    {% endif %}
+                    <div class="bg-light p-2 small fw-bold text-muted border-bottom border-top">RECENT CONVERSATIONS</div>
+                {% endif %}
+
+                <!-- Conversation Items -->
+                {% if conversations %}
+                    {% for item in conversations %}
+                        <a href="{% url 'direct_messages:conversation' item.partner.username %}" 
+                           class="conversation-item d-flex align-items-center gap-3 {% if active_conversation_user and active_conversation_user.id == item.partner.id %}active{% endif %}">
+                            
+                            <div class="position-relative">
+                                {% if item.partner.profile.avatar %}
+                                    <img src="{{ item.partner.profile.avatar.url }}" class="avatar-placeholder" style="object-fit:cover;" alt="{{ item.partner.username }}">
+                                {% else %}
+                                    <div class="avatar-placeholder">{{ item.partner.username|slice:":1"|upper }}</div>
+                                {% endif %}
+
+                                {% if item.unread_count > 0 %}
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light">
+                                        {{ item.unread_count }}
+                                    </span>
+                                {% endif %}
+                            </div>
+
+                            <div class="overflow-hidden flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h6 class="fw-bold mb-0 text-truncate text-dark" style="max-width: 140px;">
+                                        {{ item.partner.get_full_name|default:item.partner.username }}
+                                    </h6>
+                                    {% if item.latest_message %}
+                                        <small class="text-muted" style="font-size: 0.75rem;">
+                                            {{ item.latest_message.created_at|date:"b d" }}
+                                        </small>
+                                    {% endif %}
+                                </div>
+                                <div class="text-truncate small text-muted mt-1">
+                                    {% if item.latest_message %}
+                                        {% if item.latest_message.sender == request.user %}
+                                            <span class="fw-semibold text-secondary">You: </span>
+                                        {% endif %}
+                                        {{ item.latest_message.content }}
+                                    {% else %}
+                                        <em>No messages yet</em>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                {% else %}
+                    <div class="p-4 text-center text-muted">
+                        <i class="fa-regular fa-comment-dots fa-3x mb-2 text-secondary opacity-50"></i>
+                        <p class="mb-0">No conversations yet.</p>
+                        <small>Click <strong>New</strong> to start messaging!</small>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column: Active Conversation Messages & Input -->
+            <div class="col-md-7 col-lg-8 chat-box">
+                {% if active_conversation_user %}
+                    <!-- Chat Header -->
+                    <div class="chat-header">
+                        <div class="d-flex align-items-center gap-3">
+                            {% if active_conversation_user.profile.avatar %}
+                                <img src="{{ active_conversation_user.profile.avatar.url }}" class="avatar-placeholder" style="object-fit:cover;" alt="{{ active_conversation_user.username }}">
+                            {% else %}
+                                <div class="avatar-placeholder">{{ active_conversation_user.username|slice:":1"|upper }}</div>
+                            {% endif %}
+                            <div>
+                                <h6 class="fw-bold mb-0">
+                                    <a href="{% url 'profiles:profile_detail' active_conversation_user.username %}" class="text-decoration-none text-dark">
+                                        {{ active_conversation_user.get_full_name|default:active_conversation_user.username }}
+                                    </a>
+                                </h6>
+                                <small class="text-muted">
+                                    {{ active_conversation_user.profile.headline|default:"@ "|add:active_conversation_user.username }}
+                                </small>
+                            </div>
+                        </div>
+
+                        <a href="{% url 'profiles:profile_detail' active_conversation_user.username %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+                            View Profile
+                        </a>
+                    </div>
+
+                    <!-- Chat Messages Thread -->
+                    <div class="chat-messages" id="chatThread">
+                        {% if messages_list %}
+                            {% for msg in messages_list %}
+                                <div class="message-bubble {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                                    {{ msg.content|linebreaksbr }}
+                                    <span class="message-time">
+                                        {{ msg.created_at|date:"h:i A" }}
+                                    </span>
+                                </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center text-muted my-auto">
+                                <i class="fa-solid fa-hand-wave fa-2x mb-2 text-primary opacity-75"></i>
+                                <p>Say hello to <strong>{{ active_conversation_user.get_full_name|default:active_conversation_user.username }}</strong>!</p>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Chat Footer / Message Form -->
+                    <div class="chat-footer">
+                        <form method="post" action="{% url 'direct_messages:send_message' active_conversation_user.username %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            <input type="text" name="content" class="form-control rounded-pill px-3" placeholder="Write a message..." required autocomplete="off">
+                            <button type="submit" class="btn btn-primary-custom rounded-circle p-2 d-flex align-items-center justify-content-center" style="width:42px; height:42px;">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+                {% else %}
+                    <!-- Empty Active State -->
+                    <div class="d-flex flex-column align-items-center justify-content-center h-100 text-center text-muted p-4">
+                        <div class="avatar-placeholder avatar-lg mb-3">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark">Your Direct Messages</h5>
+                        <p class="max-w-md text-secondary" style="max-width: 400px;">
+                            Select a conversation from the left menu or start a new chat with your connections.
+                        </p>
+                        <a href="{% url 'direct_messages:start_conversation' %}" class="btn btn-primary-custom rounded-pill mt-2">
+                            <i class="fa-solid fa-plus me-1"></i> Start New Conversation
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-scroll chat thread to bottom
+    const chatThread = document.getElementById('chatThread');
+    if (chatThread) {
+        chatThread.scrollTop = chatThread.scrollHeight;
+    }
+</script>
+{% endblock %}
