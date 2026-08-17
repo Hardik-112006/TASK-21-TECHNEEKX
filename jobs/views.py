@@ -32,8 +32,8 @@ def job_list_view(request):
     if experience_query:
         jobs = jobs.filter(experience_level=experience_query)
 
-    if company_id:
-        jobs = jobs.filter(company_id=company_id)
+    if company_id and company_id.isdigit():
+        jobs = jobs.filter(company_id=int(company_id))
 
     companies = Company.objects.all()
 
@@ -74,8 +74,8 @@ def job_detail_view(request, pk):
 def job_create_view(request):
     initial_data = {}
     company_id = request.GET.get('company')
-    if company_id:
-        company = Company.objects.filter(pk=company_id).first()
+    if company_id and str(company_id).isdigit():
+        company = Company.objects.filter(pk=int(company_id)).first()
         if company:
             initial_data['company'] = company
 

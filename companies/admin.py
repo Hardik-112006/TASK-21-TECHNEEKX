@@ -3,5 +3,6 @@ from .models import Company
 
 @admin.register(Company)
 class CompanyAdmin(admin.ModelAdmin):
-    list_display = ('name', 'industry', 'location', 'website', 'created_at')
-    search_fields = ('name', 'industry', 'location')
+    list_display = ('name', 'owner', 'industry', 'location', 'website', 'created_at')
+    list_filter = ('industry', 'location')
+    search_fields = ('name', 'industry', 'location', 'owner__username')
